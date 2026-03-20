@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Italy Trip">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1C2B3A">
+  <title>Italy Trip</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #F7F4EE;
+      --surface: #FFFFFF;
+      --text: #2C2C2C;
+      --text-dim: #777;
+      --accent: #B5541A;
+      --accent-light: #F5E9DE;
+      --navy: #1C2B3A;
+      --border: #E5DFD5;
+      --card-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      --step-bg: #F2EEE8;
+      --green: #2D6A4F;
+    }
+
+    html, body {
+      height: 100%; overflow: hidden;
+      background: var(--navy);
+      font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      color: var(--text);
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--navy);
+      color: white;
+      padding: 14px 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .topbar-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 21px;
+      font-weight: normal;
+      letter-spacing: 0.2px;
+    }
+    .topbar-counter {
+      font-size: 13px;
+      opacity: 0.55;
+      letter-spacing: 0.8px;
+    }
+
+    /* ── REMINDER BANNER ── */
+    .reminder {
+      background: var(--accent);
+      color: white;
+      text-align: center;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    /* ── PAGES VIEWPORT ── */
+    .pages-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pages-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
+    }
+
+    .page {
+      min-width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 16px 8px;
+      scroll-behavior: smooth;
+    }
+
+    /* ── BOTTOM NAV ── */
+    .bottomnav {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 12px;
+      flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .nav-arrow {
+      background: var(--navy);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      width: 52px;
+      height: 52px;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+    .nav-arrow:active { opacity: 0.65; }
+    .nav-arrow:disabled { background: #CCCCCC; }
+
+    .dots-wrap {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #C8C0B4;
+      transition: background 0.2s, transform 0.2s;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.4);
+    }
+
+    /* ── SHARED CONTENT STYLES ── */
+    .page-heading {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 27px;
+      color: var(--navy);
+      margin-bottom: 3px;
+      line-height: 1.2;
+    }
+    .page-summary {
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 13px;
+      box-shadow: var(--card-shadow);
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 11px;
+    }
+
+    /* Flights */
+    .booking-ref {
+      background: var(--navy);
+      color: white;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .booking-ref-label {
+      font-size: 11px;
+      letter-spacing: 1.8px;
+      opacity: 0.6;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .booking-ref-code {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 7px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      padding-left: 2px;
+    }
+
+    .flight-card {
+      background: var(--surface);
+      border-radius: 13px;
+      padding: 13px 15px;
+      margin-bottom: 9px;
+      box-shadow: var(--card-shadow);
+      border-left: 5px solid var(--navy);
+    }
+    .flight-card.return { border-left-color: var(--accent); }
+
+    .flight-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .flight-code {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.4px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      border-radius: 5px;
+      padding: 3px 7px;
+      text-transform: uppercase;
+      color: white;
+    }
+    .tag.going { background: var(--green); }
+    .tag.ret { background: var(--accent); }
+
+    .flight-route {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .flight-date {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+    }
+    .flight-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .flight-times strong { color: var(--text); }
+
+    /* Steps */
+    .steps-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: var(--step-bg);
+      border-radius: 11px;
+      padding: 11px 13px;
+    }
+    .step-num {
+      background: var(--accent);
+      color: white;
+      border-radius: 50%;
+      width: 26px; height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-text {
+      font-size: 15px;
+      line-height: 1.45;
+      padding-top: 3px;
+    }
+    .step-text strong { color: var(--navy); }
+
+    /* Airport stop */
+    .airport-stop {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+    }
+    .airport-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    /* Image placeholder */
+    .img-placeholder {
+      background: #EDEAE3;
+      border: 2px dashed #C5BDB1;
+      border-radius: 13px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 13px;
+      padding: 20px;
+    }
+    .img-placeholder-icon { font-size: 34px; }
+    .img-placeholder-label {
+      font-size: 13px;
+      color: #999;
+      text-align: center;
+      font-style: italic;
+      line-height: 1.4;
+    }
+
+    /* Buttons */
+    .big-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--navy);
+      color: white;
+      text-decoration: none;
+      border-radius: 13px;
+      padding: 16px 20px;
+      font-size: 17px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 10px;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+      transition: opacity 0.15s;
+    }
+    .big-btn:active { opacity: 0.7; }
+    .big-btn.soft {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    /* Highlight & warning */
+    .highlight-box {
+      background: var(--accent-light);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 11px 11px 0;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .warning-box {
+      background: #FFFAEC;
+      border: 1px solid #EAC96A;
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .warning-box strong { color: #8B6300; }
+
+    /* Info rows */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row-label { color: var(--text-dim); font-size: 12px; margin-top: 1px; }
+    .info-row-value { font-weight: 600; }
+
+    /* Placeholder field */
+    .placeholder-field {
+      background: #FFF4E8;
+      border: 1px dashed #E0A055;
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-size: 14px;
+      color: #A0612A;
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+
+    /* Phrase box */
+    .phrase {
+      background: var(--step-bg);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      color: var(--navy);
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+    .phrase::before { content: '"'; }
+    .phrase::after  { content: '"'; }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .spacer { height: 20px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topTitle">Flights</div>
+    <div class="topbar-counter" id="topCounter">1 / 9</div>
+  </div>
+
+  <!-- REMINDER BANNER -->
+  <div class="reminder">📱 PHONE &nbsp;•&nbsp; 💳 WALLET &nbsp;•&nbsp; 👓 GLASSES</div>
+
+  <!-- PAGES -->
+  <div class="pages-viewport" id="viewport">
+    <div class="pages-track" id="track">
+
+
+      <!-- ═══════════ PAGE 1: FLIGHTS ═══════════ -->
+      <div class="page">
+        <div class="page-heading">Flights</div>
+        <div class="page-summary">Your complete journey — Missoula to Rome and back</div>
+
+        <div class="booking-ref">
+          <div class="booking-ref-label">Booking Reference</div>
+          <div class="booking-ref-code">B5JXFA</div>
+        </div>
+
+        <div class="section-label">✈ Going to Rome</div>
+
+        <div class="flight-card">
+          <div class="flight-top">
+            <div class="flight-code">AA 4199</div>
+            <span class="tag going">Going</span>
+          </div>
+          <div class="flight-route">Missoula → Chicago</div>
+          <div class="flight-date">Saturday, March 21, 2026</div>
+          <div class="flight-times">
+            <span>Depart <strong>1:20 PM</strong></span>
+            <span>Arrive <strong>5:50 PM</strong> &middot; ORD T3</span>
+          </div>
+        </div>
+
+        <div class="flight-card">
+          <div class="flight-top">
+            <div class="flight-code">BA 0296</div>
+            <span class="tag going">Going</span>
+          </div>
+          <div class="flight-route">Chicago → London</div>
+          <div class="flight-date">Saturday, March 21, 2026</div>
+          <div class="flight-times">
+            <span>Depart <strong>10:45 PM</strong></span>
+            <span>Arrive <strong>11:35 AM</strong> Sun &middot; LHR T5</span>
+          </div>
+        </div>
+
+        <div class="flight-card">
+          <div class="flight-top">
+            <div class="flight-code">BA 0556</div>
+            <span class="tag going">Going</span>
+          </div>
+          <div class="flight-route">London → Rome</div>
+          <div class="flight-date">Sunday, March 22, 2026</div>
+          <div class="flight-times">
+            <span>Depart <strong>1:15 PM</strong></span>
+            <span>Arrive <strong>4:55 PM</strong> &middot; FCO T3</span>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-label">✈ Return Home</div>
+
+        <div class="flight-card return">
+          <div class="flight-top">
+            <div class="flight-code">BA 0549</div>
+            <span class="tag ret">Return</span>
+          </div>
+          <div class="flight-route">Rome → London</div>
+          <div class="flight-date">Thursday, April 2, 2026</div>
+          <div class="flight-times">
+            <span>Depart <strong>12:15 PM</strong></span>
+            <span>Arrive <strong>2:05 PM</strong> &middot; LHR T5</span>
+          </div>
+        </div>
+
+        <div class="flight-card return">
+          <div class="flight-top">
+            <div class="flight-code">BA 0049</div>
+            <span class="tag ret">Return</span>
+          </div>
+          <div class="flight-route">London → Seattle</div>
+          <div class="flight-date">Thursday, April 2, 2026</div>
+          <div class="flight-times">
+            <span>Depart <strong>4:30 PM</strong></span>
+            <span>Arrive <strong>6:25 PM</strong></span>
+          </div>
+        </div>
+
+        <div class="flight-card return">
+          <div class="flight-top">
+            <div class="flight-code">AS 0664</div>
+            <span class="tag ret">Return</span>
+          </div>
+          <div class="flight-route">Seattle → Missoula</div>
+          <div class="flight-date">Thursday, April 2, 2026</div>
+          <div class="flight-times">
+            <span>Depart <strong>9:29 PM</strong></span>
+            <span>Arrive <strong>11:57 PM</strong></span>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+
+      <!-- ═══════════ PAGE 2: AIRPORT STEPS ═══════════ -->
+      <div class="page">
+        <div class="page-heading">Airport Steps</div>
+        <div class="page-summary">What to do at each stop along the way</div>
+
+        <div class="airport-stop">
+          <div class="airport-name">🛫 Missoula</div>
+          <ul class="steps-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text">Arrive by <strong>11:30 AM</strong></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text">Go to the <strong>American Airlines</strong> counter</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text">Show your <strong>passport</strong></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">4</div>
+              <div class="step-text">Say: <em>"I'm going to Rome"</em></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="airport-stop">
+          <div class="airport-name">🔄 Chicago (O'Hare · ORD)</div>
+          <ul class="steps-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text">Look for <strong>BA 0296</strong> on the departure screens</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text">Go to the gate shown on screen</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="airport-stop">
+          <div class="airport-name">🔄 London (Heathrow · LHR)</div>
+          <div class="warning-box" style="margin-bottom:10px;">
+            <strong>⚠ Important:</strong> Follow signs for <strong>"Flight Connections"</strong> — NOT Baggage Claim or Exit
+          </div>
+          <ul class="steps-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text">Follow all signs that say <strong>Flight Connections</strong></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text">Find the gate for <strong>BA 0556</strong> to Rome</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="airport-stop">
+          <div class="airport-name">🛬 Rome (FCO)</div>
+          <ul class="steps-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text"><strong>Passport control</strong> — show your passport</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text">Collect your <strong>bags</strong></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text"><strong>Meet your church group</strong> in arrivals</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+
+      <!-- ═══════════ PAGE 3: BRITISH AIRWAYS ═══════════ -->
+      <div class="page">
+        <div class="page-heading">British Airways</div>
+        <div class="page-summary">Your boarding pass and how to use it at the gate</div>
+
+        <div class="img-placeholder">
+          <div class="img-placeholder-icon">📱</div>
+          <div class="img-placeholder-label">British Airways app screenshot<br>goes here</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">At the Gate</div>
+          <ul class="steps-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text">Open the <strong>British Airways</strong> app on your phone</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text">Show the <strong>boarding pass</strong> to the agent at the gate</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text"><strong>If unsure:</strong> hand your phone to the airline agent — they know what to do</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="img-placeholder" style="min-height: 120px;">
+          <div class="img-placeholder-icon">🎫</div>
+          <div class="img-placeholder-label">Boarding pass screenshot<br>goes here</div>
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+
+      <!-- ═══════════ PAGE 4: PHONE & CALLS ═══════════ -->
+      <div class="page">
+        <div class="page-heading">Phone &amp; Calls</div>
+        <div class="page-summary">Your phone is ready — no special setup needed</div>
+
+        <div class="highlight-box">
+          ✅ Your phone is already set up to work in Europe.<br>Use it normally — calls, texts, and apps all work.
+        </div>
+
+        <div class="card">
+          <div class="card-title">Key Apps on Your Phone</div>
+          <div class="info-row">
+            <span>British Airways</span>
+            <span class="info-row-value">Boarding passes</span>
+          </div>
+          <div class="info-row">
+            <span>Phone</span>
+            <span class="info-row-value">Calls</span>
+          </div>
+          <div class="info-row">
+            <span>Messages</span>
+            <span class="info-row-value">Texting</span>
+          </div>
+          <div class="info-row">
+            <span>Translate</span>
+            <span class="info-row-value">Italian help</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Quick Calls</div>
+          <a class="big-btn" href="tel:FILL-IN-SHARON">📞&nbsp; Call Sharon</a>
+          <a class="big-btn" href="tel:FILL-IN-BRENDON">📞&nbsp; Call Brendon</a>
+          <a class="big-btn soft" href="sms:FILL-IN-BRENDON">💬&nbsp; Text Brendon</a>
+          <div class="placeholder-field">⚙ Fill in phone numbers before the trip</div>
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+
+      <!-- ═══════════ PAGE 5: TRANSLATE ═══════════ -->
+      <div class="page">
+        <div class="page-heading">Translate</div>
+        <div class="page-summary">Use the Translate app to communicate in Italian</div>
+
+        <div class="img-placeholder">
+          <div class="img-placeholder-icon">🌐</div>
+          <div class="img-placeholder-label">Translate app screenshot<br>goes here</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">How to Use</div>
+          <ul class="steps-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text">Open the <strong>Translate</strong> app</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text">Tap the <strong>microphone</strong> button</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text"><strong>Speak in English</strong></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">4</div>
+              <div class="step-text"><strong>Show your phone</strong> to the other person</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="highlight-box">
+          💡 Make sure <strong>English → Italian</strong> is selected at the top before you start.
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+
+      <!-- ═══════════ PAGE 6: MONEY ═══════════ -->
+      <div class="page">
+        <div class="page-heading">Money</div>
+        <div class="page-summary">Use your cards wisely — always pay in euros</div>
+
+        <div class="card">
+          <div class="card-title">Your Cards</div>
+          <div class="info-row">
+            <div>
+              <div class="info-row-value">Costco Citi Credit Card</div>
+              <div class="info-row-label">Use this first for all purchases</div>
+            </div>
+            <span style="font-size:20px;">⭐</span>
+          </div>
+          <div class="info-row">
+            <div>
+              <div class="info-row-value">Glacier Bank Visa Debit</div>
+              <div class="info-row-label">Backup + ATM cash withdrawals</div>
+            </div>
+            <span style="font-size:13px; color:var(--text-dim);">Backup</span>
+          </div>
+        </div>
+
+        <div class="warning-box">
+          <strong>⚠ ALWAYS choose euros (local currency)</strong><br>
+          If asked which currency — always pick <strong>euros</strong>.<br>
+          Say <em>"No thank you"</em> if they offer to convert to dollars.
+        </div>
+
+        <div class="card">
+          <div class="card-title">ATM Steps (use Glacier Bank Visa)</div>
+          <ul class="steps-list">
+            <li class="step-item"><div class="step-num">1</div><div class="step-text">Insert card</div></li>
+            <li class="step-item"><div class="step-num">2</div><div class="step-text">Select <strong>English</strong></div></li>
+            <li class="step-item"><div class="step-num">3</div><div class="step-text">Choose <strong>Withdraw Cash</strong></div></li>
+            <li class="step-item"><div class="step-num">4</div><div class="step-text">Select <strong>Checking</strong></div></li>
+            <li class="step-item"><div class="step-num">5</div><div class="step-text"><strong>Take your card back</strong> before taking cash</div></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Card Support Numbers</div>
+          <div class="placeholder-field">Citi card support: [FILL IN]</div>
+          <div class="placeholder-field">Glacier Bank support: [FILL IN]</div>
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+
+      <!-- ═══════════ PAGE 7: CHARGING ═══════════ -->
+      <div class="page">
+        <div class="page-heading">Charging</div>
+        <div class="page-summary">How to charge your phone and Kindle in Europe</div>
+
+        <div class="card">
+          <div class="card-title">What You Have</div>
+          <div class="img-placeholder" style="min-height:100px; margin-bottom:0;">
+            <div class="img-placeholder-icon">🔌</div>
+            <div class="img-placeholder-label">Photo of your charging kit<br>goes here</div>
+          </div>
+          <div style="height:12px;"></div>
+          <div class="info-row"><span>🔌 Europe round-pin adapter</span></div>
+          <div class="info-row"><span>🟫 Wall charger (the brick)</span></div>
+          <div class="info-row"><span>🔵 White iPhone cable</span></div>
+          <div class="info-row"><span>🔋 INIU battery pack</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Wall Charging</div>
+          <ul class="steps-list">
+            <li class="step-item"><div class="step-num">1</div><div class="step-text">Plug <strong>round-pin adapter</strong> into the wall socket</div></li>
+            <li class="step-item"><div class="step-num">2</div><div class="step-text">Plug <strong>charger brick</strong> into the adapter</div></li>
+            <li class="step-item"><div class="step-num">3</div><div class="step-text">Plug <strong>white cable</strong> into charger</div></li>
+            <li class="step-item"><div class="step-num">4</div><div class="step-text">Plug cable into <strong>phone</strong></div></li>
+          </ul>
+          <div style="margin-top:10px; font-size:12px; color:var(--text-dim); text-align:center;">
+            Wall → adapter → charger → cable → phone
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Battery Pack (INIU)</div>
+          <ul class="steps-list">
+            <li class="step-item"><div class="step-num">1</div><div class="step-text">Plug white cable into the <strong>INIU battery pack</strong></div></li>
+            <li class="step-item"><div class="step-num">2</div><div class="step-text">Plug the other end into your <strong>phone</strong></div></li>
+            <li class="step-item"><div class="step-num">3</div><div class="step-text">Press the button if nothing happens</div></li>
+            <li class="step-item"><div class="step-num">4</div><div class="step-text">Check the number display — shows battery level</div></li>
+          </ul>
+        </div>
+
+        <div class="warning-box">
+          <strong>✅ Safe to charge:</strong> your phone and Kindle<br>
+          <strong>⛔ Do NOT use for:</strong> hair dryer or curling iron
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+
+      <!-- ═══════════ PAGE 8: KINDLE ═══════════ -->
+      <div class="page">
+        <div class="page-heading">Kindle</div>
+        <div class="page-summary">Your e-reader for books on the plane</div>
+
+        <div class="img-placeholder">
+          <div class="img-placeholder-icon">📖</div>
+          <div class="img-placeholder-label">Photo of your Kindle<br>goes here</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Your Kindle</div>
+          <div class="info-row">
+            <span>Model</span>
+            <span class="info-row-value">Paperwhite Signature</span>
+          </div>
+          <div class="info-row">
+            <span>Generation</span>
+            <span class="info-row-value">11th Generation</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">How to Use</div>
+          <ul class="steps-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text">Press the <strong>power button</strong> to turn on or off</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text"><strong>Tap the screen</strong> to go forward a page</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text">Tap the <strong>left edge</strong> to go back a page</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="highlight-box">
+          ✈ On the plane: turn on <strong>Airplane Mode</strong><br><br>
+          Swipe down from the top of the screen → tap the airplane icon.
+        </div>
+
+        <div class="warning-box">
+          Safe to charge with the wall charger or battery pack — same cable works.
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+
+      <!-- ═══════════ PAGE 9: CONTACTS / HELP ═══════════ -->
+      <div class="page">
+        <div class="page-heading">Contacts &amp; Help</div>
+        <div class="page-summary">Who to call, and what to say if you need help</div>
+
+        <div class="card">
+          <div class="card-title">Family</div>
+          <a class="big-btn" href="tel:FILL-IN-SHARON">📞&nbsp; Sharon</a>
+          <a class="big-btn" href="tel:FILL-IN-BRENDON" style="margin-bottom:6px;">📞&nbsp; Brendon</a>
+          <div class="placeholder-field">Sharon: [FILL IN number]</div>
+          <div class="placeholder-field">Brendon: [FILL IN number]</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Help Lines</div>
+          <div class="placeholder-field">British Airways: [FILL IN]</div>
+          <div class="placeholder-field">Citi card: [FILL IN]</div>
+          <div class="placeholder-field">Glacier Bank: [FILL IN]</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">What to Say</div>
+          <div class="phrase">Can you help me find my gate?</div>
+          <div class="phrase">I am connecting to Rome.</div>
+          <div class="phrase">I'm with a church group.</div>
+          <div class="phrase">My booking reference is B5JXFA.</div>
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+
+    </div><!-- /pages-track -->
+  </div><!-- /pages-viewport -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottomnav">
+    <button class="nav-arrow" id="prevBtn" onclick="navigate(-1)">&#8249;</button>
+    <div class="dots-wrap" id="dots"></div>
+    <button class="nav-arrow" id="nextBtn" onclick="navigate(1)">&#8250;</button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+  const PAGE_TITLES = [
+    'Flights', 'Airport Steps', 'British Airways',
+    'Phone & Calls', 'Translate', 'Money',
+    'Charging', 'Kindle', 'Contacts & Help'
+  ];
+
+  let current = 0;
+  const track    = document.getElementById('track');
+  const topTitle = document.getElementById('topTitle');
+  const topCount = document.getElementById('topCounter');
+  const prevBtn  = document.getElementById('prevBtn');
+  const nextBtn  = document.getElementById('nextBtn');
+  const dotsEl   = document.getElementById('dots');
+  const total    = PAGE_TITLES.length;
+
+  // Build dots
+  PAGE_TITLES.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n) {
+    current = Math.max(0, Math.min(n, total - 1));
+    track.style.transform = `translateX(-${current * 100}%)`;
+    topTitle.textContent = PAGE_TITLES[current];
+    topCount.textContent = `${current + 1} / ${total}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    document.querySelectorAll('.dot').forEach((d, i) =>
+      d.classList.toggle('active', i === current)
+    );
+    // Scroll page content to top on page change
+    const pages = document.querySelectorAll('.page');
+    if (pages[current]) pages[current].scrollTop = 0;
+  }
+
+  function navigate(dir) { goTo(current + dir); }
+
+  // ── Touch swipe ──
+  const vp = document.getElementById('viewport');
+  let tx = 0, ty = 0, swiping = false;
+
+  vp.addEventListener('touchstart', e => {
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+    swiping = false;
+  }, { passive: true });
+
+  vp.addEventListener('touchmove', e => {
+    const dx = Math.abs(e.touches[0].clientX - tx);
+    const dy = Math.abs(e.touches[0].clientY - ty);
+    if (dx > dy && dx > 10) swiping = true;
+  }, { passive: true });
+
+  vp.addEventListener('touchend', e => {
+    if (!swiping) return;
+    const diff = tx - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) navigate(diff > 0 ? 1 : -1);
+  }, { passive: true });
+
+  // ── Keyboard (for desktop testing) ──
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') navigate(1);
+    if (e.key === 'ArrowLeft')  navigate(-1);
+  });
+
+  // Init
+  goTo(0);
+
+  // ── Service Worker ──
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
